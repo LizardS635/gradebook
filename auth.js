@@ -76,6 +76,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (app) {
       app.style.display = "";
     }
+    document.dispatchEvent(
+  new CustomEvent("gradebook:authenticated", {
+    detail: { user }
+  })
+);
 
     const status = document.getElementById("userStatus");
 
