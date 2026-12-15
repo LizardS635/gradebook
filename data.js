@@ -1,11 +1,8 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-  const classSelect = document.getElementById("classSelect");
-  const subjectSelect = document.getElementById("subjectSelect");
+const classSelect = document.getElementById("classSelect");
+const subjectSelect = document.getElementById("subjectSelect");
 
-  if (!classSelect || !subjectSelect) return;
-
-  // Добавляем кнопки управления справочниками
+if (classSelect && subjectSelect) {
   const controls = classSelect.closest(".controls");
 
   const classButton = document.createElement("button");
@@ -26,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (error) {
       console.error("Ошибка загрузки " + table, error);
-      alert("Не удалось загрузить список: " + error.message);
+      alert("Ошибка загрузки: " + error.message);
       return;
     }
 
@@ -60,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function addItem(table, label, select, placeholder) {
-    const name = prompt("Введите название: ");
+    const name = prompt("Введите название:");
 
     if (name === null) return;
 
@@ -71,49 +68,35 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const { error } = await supabaseClient
+    const { data, error } = await supabaseClient
       .from(table)
-      .insert({ name: cleanName });
+      .insert({ name: cleanName })
+      .select("id, name")
+      .single();
 
     if (error) {
-      if (error.code === "23505") {
-        alert("Такое название уже существует.");
-      } else {
-        alert("Не удалось добавить запись: " + error.message);
-      }
+      alert("Ошибка сохранения: " + error.message);
       return;
     }
 
     await loadOptions(select, table, placeholder);
-    alert(label + " добавлен.");
+    select.value = data.id;
 
-    const addedOption = Array.from(select.options).find(
-      option => option.textContent === cleanName
-    );
-
-    if (addedOption) {
-      select.value = addedOption.value;
-    }
+    alert(label + " успешно добавлен.");
   }
 
   classButton.addEventListener("click", () => {
-    addItem(
-      "gradebook_classes",
-      "Класс",
-      classSelect,
-      "Выберите класс"
-    );
+    addItem("gradebook_classes", "Класс", classSelect, "Выберите класс");
   });
 
   subjectButton.addEventListener("click", () => {
-    addItem(
-      "gradebook_subjects",
-      "Предмет",
-      subjectSelect,
-      "Выберите предмет"
-    );
+    addItem("gradebook_subjects", "Предмет", subjectSelect, "Выберите предмет");
   });
 
-  // Загружаем справочники только после успешного входа
-  document.addEventListener("gradebook:authenticated", loadAll);
-});
+  // Загружаем справочники при восстановлении или получении сессии.
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (session) {
+      setTimeout(loadAll, 0);
+    }
+  });
+}
