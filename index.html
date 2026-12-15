@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f6fa">
+  <title>Журнал оценок</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #25283b;
+    }
+
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      margin-top: 7px;
+      color: #777d91;
+      font-size: 14px;
+    }
+
+    .user-status {
+      padding: 10px 15px;
+      background: #fff;
+      border: 1px solid #e5e7ef;
+      border-radius: 10px;
+      color: #777d91;
+      font-size: 13px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #e7e9f0;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 18px;
+      font-size: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 15px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 180px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #777d91;
+    }
+
+    select,
+    input {
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid #dfe2eb;
+      border-radius: 8px;
+      background: #fff;
+      color: #25283b;
+      font-size: 14px;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 10px 17px;
+      border: none;
+      border-radius: 8px;
+      background: #5b61d6;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #494fbd;
+    }
+
+    button.secondary {
+      background: #eef0ff;
+      color: #5056c5;
+    }
+
+    button.secondary:hover {
+      background: #e0e3ff;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      background: #f0f1f6;
+      color: #62677a;
+    }
+
+    .tab.active {
+      background: #5b61d6;
+      color: #fff;
+    }
+
+    .upload-area {
+      padding: 28px;
+      border: 2px dashed #d9dced;
+      border-radius: 12px;
+      text-align: center;
+      background: #fafaff;
+    }
+
+    .upload-area p {
+      margin: 0 0 15px;
+      color: #777d91;
+      font-size: 14px;
+    }
+
+    .upload-area input {
+      max-width: 100%;
+    }
+
+    .status-message {
+      margin-top: 15px;
+      color: #777d91;
+      font-size: 13px;
+    }
+
+    .journal-placeholder {
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #9297a8;
+      background: #fafbfe;
+      border: 1px dashed #e1e4ed;
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      padding: 15px 0;
+      text-align: center;
+      color: #a0a4b2;
+      font-size: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .app {
+        padding: 16px;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .field {
+        width: 100%;
+      }
+
+      .field select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Журнал оценок</h1>
+        <div class="subtitle">
+          Загрузка ведомостей, сравнение и хранение результатов
+        </div>
+      </div>
+
+      <div class="user-status" id="userStatus">
+        Подключение не настроено
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>Выбор журнала</h2>
+
+      <div class="controls">
+        <div class="field">
+          <label for="classSelect">Класс</label>
+          <select id="classSelect">
+            <option value="">Выберите класс</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="subjectSelect">Предмет</label>
+          <select id="subjectSelect">
+            <option value="">Выберите предмет</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="journal">Журнал</button>
+      <button class="tab" data-tab="import">Загрузка ведомости</button>
+      <button class="tab" data-tab="history">История изменений</button>
+    </div>
+
+    <section class="panel tab-content" id="journalTab">
+      <h2>Оценки учеников</h2>
+
+      <div class="controls" style="margin-bottom: 18px;">
+        <button class="secondary" id="allGradesButton">
+          Все оценки
+        </button>
+
+        <button class="secondary" id="changesButton">
+          Только изменения
+        </button>
+      </div>
+
+      <div class="journal-placeholder" id="journalPlaceholder">
+        Выберите класс и предмет. Здесь появится таблица
+        с учениками, контрольными работами и оценками.
+      </div>
+    </section>
+
+    <section class="panel tab-content hidden" id="importTab">
+      <h2>Загрузка ведомости Excel</h2>
+
+      <div class="upload-area">
+        <p>
+          Выберите файл ведомости в формате XLSX.
+        </p>
+
+        <input
+          type="file"
+          id="excelFile"
+          accept=".xlsx,.xls"
+        >
+
+        <div class="status-message" id="uploadStatus">
+          После выбора файла появится предварительный просмотр.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel tab-content hidden" id="historyTab">
+      <h2>История изменений</h2>
+
+      <div class="journal-placeholder">
+        Здесь будут отображаться новые оценки,
+        исправления и изменения состава класса.
+      </div>
+    </section>
+
+    <footer>
+      Личный электронный журнал
+    </footer>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(item => item.classList.remove("active"));
+        tab.classList.add("active");
+
+        document.querySelectorAll(".tab-content").forEach(section => {
+          section.classList.add("hidden");
+        });
+
+        const target = document.getElementById(
+          tab.dataset.tab + "Tab"
+        );
+
+        target.classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("excelFile").addEventListener(
+      "change",
+      event => {
+        const file = event.target.files[0];
+
+        const status = document.getElementById("uploadStatus");
+
+        if (!file) {
+          status.textContent = "Файл не выбран.";
+          return;
+        }
+
+        status.textContent =
+          "Выбран файл: " + file.name +
+          ". Чтение и обработка будут добавлены на следующем этапе.";
+      }
+    );
+
+    document.getElementById("allGradesButton").addEventListener(
+      "click",
+      () => {
+        document.getElementById("journalPlaceholder").textContent =
+          "Здесь будут отображаться все сохранённые оценки.";
+      }
+    );
+
+    document.getElementById("changesButton").addEventListener(
+      "click",
+      () => {
+        document.getElementById("journalPlaceholder").textContent =
+          "Здесь будут отображаться только изменения после загрузки ведомостей.";
+      }
+    );
+  </script>
+</body>
+</html>
